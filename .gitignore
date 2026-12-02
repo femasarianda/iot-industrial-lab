@@ -1,0 +1,14 @@
+.env
+.env.*
+*.key
+*.pem
+secrets.*
+node_modules/
+__pycache__/
+*.pyc
+.venv/
+venv/
+.vscode/
+.idea/
+*.log
+.claude/settings.local.json
