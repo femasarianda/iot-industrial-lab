@@ -64,7 +64,7 @@ export function AppShell({ route, children }: { route: Route; children: ReactNod
 
       {/* Header desktop */}
       <header className="sticky top-0 z-20 hidden border-b border-line bg-page/85 backdrop-blur lg:block">
-        <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-3 px-8 py-4">
+        <div className="mx-auto flex max-w-350 items-center justify-between gap-3 px-8 py-4">
           <div className="min-w-0">
             <h1 className="text-lg font-semibold tracking-tight text-ink">{title}</h1>
             <p className="text-sm text-ink-2">{subtitle}</p>
@@ -76,7 +76,7 @@ export function AppShell({ route, children }: { route: Route; children: ReactNod
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1400px] px-4 pt-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:px-6 sm:pt-6 lg:px-8 lg:pb-8">
+      <main className="mx-auto max-w-350 px-4 pt-4 pb-[calc(5.5rem+env(safe-area-inset-bottom))] sm:px-6 sm:pt-6 lg:px-8 lg:pb-8">
         {children}
       </main>
 

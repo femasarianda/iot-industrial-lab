@@ -136,7 +136,7 @@ export function HistoryPage() {
                   <MobileRow key={r.id} reading={r} thresholds={settings} />
                 ))}
               </ul>
-              <table className="hidden w-full min-w-[640px] text-sm sm:table">
+              <table className="hidden w-full min-w-160 text-sm sm:table">
                 <thead>
                   <tr className="border-y border-line bg-surface-2 text-left text-xs text-ink-2">
                     <th className="px-5 py-2 font-medium">Waktu</th>
@@ -199,7 +199,7 @@ function MobileRow({ reading: r, thresholds }: { reading: Reading; thresholds: T
   const h = metricStatus("humidity", r.humidity, thresholds);
   return (
     <li className="flex items-center gap-3 px-4 py-3">
-      <div className="w-[4.5rem] shrink-0 tabular-nums">
+      <div className="w-18 shrink-0 tabular-nums">
         <p className="text-sm font-medium text-ink">{fmtTimeSec(r.created_at)}</p>
         <p className="text-xs text-ink-2">{fmtShortDate(r.created_at)}</p>
       </div>
