@@ -48,7 +48,14 @@ export function loadConfig(argv: string[] = process.argv.slice(2)): Config {
   }
 
   const url = readString("SUPABASE_URL", "");
-  const serviceKey = readString("SUPABASE_SERVICE_ROLE_KEY", "");
+  // Key baru: sb_secret_...; SUPABASE_SERVICE_ROLE_KEY (JWT lama) hanya cadangan
+  // sampai legacy key dimatikan Supabase (awal 2027).
+  const serviceKey = readString("SUPABASE_SECRET_KEY", "") || readString("SUPABASE_SERVICE_ROLE_KEY", "");
+  if (serviceKey.startsWith("sb_publishable_")) {
+    throw new Error(
+      "SUPABASE_SECRET_KEY berisi publishable key. Collector butuh SECRET key (sb_secret_...) agar boleh INSERT.",
+    );
+  }
   const hasSupabase = url !== "" && serviceKey !== "" && !url.includes("xxxxxxxx");
 
   return {

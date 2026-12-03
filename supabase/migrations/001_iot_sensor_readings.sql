@@ -29,8 +29,8 @@ grant select on public.iot_sensor_readings to anon, authenticated;
 grant select, insert on public.iot_sensor_readings to service_role;
 
 -- 2b. Keamanan (Row Level Security) --------------------------------------
--- Dashboard memakai anon/publishable key -> hanya boleh MEMBACA.
--- Collector memakai service_role key -> melewati RLS, boleh INSERT.
+-- Dashboard memakai publishable key (sb_publishable_, role anon) -> hanya boleh MEMBACA.
+-- Collector memakai secret key (sb_secret_, role service_role) -> melewati RLS, boleh INSERT.
 alter table public.iot_sensor_readings enable row level security;
 
 drop policy if exists "iot_readings_public_read" on public.iot_sensor_readings;

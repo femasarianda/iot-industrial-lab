@@ -1,7 +1,11 @@
 const env = import.meta.env;
 
 const url = (env.VITE_SUPABASE_URL ?? "").trim();
-const key = (env.VITE_SUPABASE_ANON_KEY ?? "").trim();
+// Key baru: sb_publishable_...; VITE_SUPABASE_ANON_KEY (JWT lama) hanya cadangan.
+const key = (env.VITE_SUPABASE_PUBLISHABLE_KEY || env.VITE_SUPABASE_ANON_KEY || "").trim();
+
+/** Secret key tidak boleh ada di browser (siapa pun bisa membacanya dari JavaScript). */
+export const hasSecretKeyInBrowser = key.startsWith("sb_secret_");
 
 export const appConfig = {
   supabaseUrl: url,
@@ -12,7 +16,7 @@ export const appConfig = {
   expectedIntervalSec: Number(env.VITE_EXPECTED_INTERVAL_SEC) || 5,
 } as const;
 
-export const isConfigured = url !== "" && key !== "" && !url.includes("xxxxxxxx");
+export const isConfigured = url !== "" && key !== "" && !url.includes("xxxxxxxx") && !hasSecretKeyInBrowser;
 
 export const supabaseHost = (() => {
   try {
