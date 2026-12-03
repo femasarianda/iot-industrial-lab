@@ -15,6 +15,7 @@ import { fmt1, fmtAxisTime, fmtInt, fmtTooltipTime } from "../lib/format.ts";
 import type { RangeStats } from "../lib/metrics.ts";
 import { describeBucket, RANGES, type RangeKey } from "../lib/ranges.ts";
 import type { MetricKey, SeriesPoint } from "../lib/types.ts";
+import { useIsMobile } from "../hooks/useMediaQuery.ts";
 import { Card, CardHeader, cn, EmptyState, Stat } from "./ui.tsx";
 
 interface Datum {
@@ -25,6 +26,7 @@ interface Datum {
 }
 
 const HEIGHT = 240;
+const HEIGHT_MOBILE = 200;
 
 /** Bucket yang hilang (collector mati) disisipi null agar garis terputus, bukan menyambung palsu. */
 function toChartData(points: SeriesPoint[], metric: MetricKey, bucketMs: number): Datum[] {
@@ -120,23 +122,52 @@ export const MetricChart = memo(function MetricChart({
   const from = now - durationMs;
   const ticks = useMemo(() => timeTicks(from, now, range), [from, now, range]);
   const [lo, hi] = limits;
+  const mobile = useIsMobile();
+  const height = mobile ? HEIGHT_MOBILE : HEIGHT;
 
   return (
     <Card>
       <CardHeader
         title={`${title} (${unit})`}
-        subtitle={`Garis: rata-rata per ${describeBucket(range)} · Area: rentang min–maks · Ambang ${fmt1(lo)}–${fmt1(hi)} ${unit}`}
+        subtitle={
+          <>
+            <span className="hidden sm:inline">
+              Garis: rata-rata per {describeBucket(range)} · Area: rentang min–maks · Ambang {fmt1(lo)}–{fmt1(hi)}{" "}
+              {unit}
+            </span>
+            <span className="sm:hidden">Rata-rata per {describeBucket(range)}</span>
+          </>
+        }
         icon={icon}
       />
 
-      <div className={cn("px-2 pt-3 transition-opacity", dimmed && "opacity-50")} style={{ height: HEIGHT + 12 }}>
+      {/* Legenda ringkas khusus mobile: label garis ambang di dalam chart terlalu sempit di layar kecil. */}
+      <ul className="flex flex-wrap gap-x-4 gap-y-1 px-4 pt-2.5 text-[11px] text-ink-2 sm:hidden" aria-hidden>
+        <li className="inline-flex items-center gap-1.5">
+          <span className="h-0.5 w-3.5 rounded-full" style={{ background: color }} />
+          Rata-rata
+        </li>
+        <li className="inline-flex items-center gap-1.5">
+          <span className="h-2.5 w-3.5 rounded-sm opacity-30" style={{ background: color }} />
+          Min–maks
+        </li>
+        <li className="inline-flex items-center gap-1.5">
+          <span className="w-3.5 border-t border-dashed border-critical" />
+          Ambang {fmt1(lo)}–{fmt1(hi)}
+        </li>
+      </ul>
+
+      <div
+        className={cn("touch-pan-y px-1 pt-3 transition-opacity sm:px-2", dimmed && "opacity-50")}
+        style={{ height: height + 12 }}
+      >
         {data.length === 0 ? (
           <EmptyState icon={LineChartIcon} title={loading ? "Memuat data…" : "Belum ada data di rentang ini"}>
             {!loading && "Pastikan collector berjalan dan mengirim ke Supabase."}
           </EmptyState>
         ) : (
-          <ResponsiveContainer width="100%" height={HEIGHT}>
-            <ComposedChart data={data} margin={{ top: 8, right: 16, bottom: 0, left: 0 }}>
+          <ResponsiveContainer width="100%" height={height}>
+            <ComposedChart data={data} margin={{ top: 8, right: mobile ? 12 : 16, bottom: 0, left: 0 }}>
               <CartesianGrid vertical={false} stroke="var(--grid)" />
               <XAxis
                 dataKey="t"
@@ -150,12 +181,12 @@ export const MetricChart = memo(function MetricChart({
                 tickLine={false}
                 tick={{ fill: "var(--ink-2)", fontSize: 11 }}
                 tickMargin={8}
-                minTickGap={24}
+                minTickGap={mobile ? 16 : 24}
               />
               <YAxis
                 domain={domain}
                 allowDecimals={false}
-                width={36}
+                width={mobile ? 32 : 36}
                 axisLine={false}
                 tickLine={false}
                 tick={{ fill: "var(--ink-2)", fontSize: 11 }}
@@ -175,14 +206,32 @@ export const MetricChart = memo(function MetricChart({
                 stroke="var(--critical)"
                 strokeDasharray="4 4"
                 strokeWidth={1}
-                label={{ value: `Batas atas ${fmt1(hi)}`, position: "insideTopRight", fill: "var(--ink-2)", fontSize: 11 }}
+                label={
+                  mobile
+                    ? undefined
+                    : {
+                        value: `Batas atas ${fmt1(hi)}`,
+                        position: "insideTopRight",
+                        fill: "var(--ink-2)",
+                        fontSize: 11,
+                      }
+                }
               />
               <ReferenceLine
                 y={lo}
                 stroke="var(--critical)"
                 strokeDasharray="4 4"
                 strokeWidth={1}
-                label={{ value: `Batas bawah ${fmt1(lo)}`, position: "insideBottomRight", fill: "var(--ink-2)", fontSize: 11 }}
+                label={
+                  mobile
+                    ? undefined
+                    : {
+                        value: `Batas bawah ${fmt1(lo)}`,
+                        position: "insideBottomRight",
+                        fill: "var(--ink-2)",
+                        fontSize: 11,
+                      }
+                }
               />
               <Area
                 dataKey="band"
@@ -198,7 +247,7 @@ export const MetricChart = memo(function MetricChart({
                 stroke={color}
                 strokeWidth={2}
                 dot={false}
-                activeDot={{ r: 4, fill: color, stroke: "var(--surface)", strokeWidth: 2 }}
+                activeDot={{ r: mobile ? 5 : 4, fill: color, stroke: "var(--surface)", strokeWidth: 2 }}
                 isAnimationActive={false}
                 connectNulls={false}
               />
@@ -207,7 +256,7 @@ export const MetricChart = memo(function MetricChart({
         )}
       </div>
 
-      <dl className="grid grid-cols-4 gap-3 border-t border-line px-5 py-3">
+      <dl className="grid grid-cols-4 gap-2 border-t border-line px-4 py-3 sm:gap-3 sm:px-5">
         <Stat label="Minimum" value={fmt1(stats?.min)} unit={unit} />
         <Stat label="Rata-rata" value={fmt1(stats?.avg)} unit={unit} />
         <Stat label="Maksimum" value={fmt1(stats?.max)} unit={unit} />

@@ -66,6 +66,8 @@ function applyTheme() {
   const pref = themeStore.get().theme;
   const dark = pref === "dark" || (pref === "system" && darkQuery.matches);
   document.documentElement.dataset.theme = dark ? "dark" : "light";
+  // Warna status bar / address bar di HP ikut tema.
+  document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.setAttribute("content", dark ? "#0b0b0b" : "#f6f7f8");
 }
 
 themeStore.subscribe(applyTheme);

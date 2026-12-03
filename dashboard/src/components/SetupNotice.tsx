@@ -21,16 +21,21 @@ export function SetupNotice() {
           </li>
           <li>
             Isi <code className="rounded bg-surface-2 px-1 text-xs">VITE_SUPABASE_URL</code> dan{" "}
-            <code className="rounded bg-surface-2 px-1 text-xs">VITE_SUPABASE_ANON_KEY</code> (anon / publishable key) di{" "}
-            <code className="rounded bg-surface-2 px-1 text-xs">dashboard/.env</code>.
+            <code className="rounded bg-surface-2 px-1 text-xs">VITE_SUPABASE_ANON_KEY</code> (anon / publishable key)
+            di <code className="rounded bg-surface-2 px-1 text-xs">dashboard/.env</code>.
           </li>
           <li>
-            Jalankan <code className="rounded bg-surface-2 px-1 text-xs">supabase/migrations/001_iot_sensor_readings.sql</code> di
-            SQL Editor.
+            Jalankan{" "}
+            <code className="rounded bg-surface-2 px-1 text-xs">supabase/migrations/001_iot_sensor_readings.sql</code>{" "}
+            di SQL Editor.
           </li>
-          <li>Restart <code className="rounded bg-surface-2 px-1 text-xs">npm run dashboard</code>.</li>
+          <li>
+            Restart <code className="rounded bg-surface-2 px-1 text-xs">npm run dashboard</code>.
+          </li>
         </ol>
-        <p className="mt-5 text-xs text-ink-2">Jangan pakai service_role key di dashboard: key itu hanya untuk collector.</p>
+        <p className="mt-5 text-xs text-ink-2">
+          Jangan pakai service_role key di dashboard: key itu hanya untuk collector.
+        </p>
       </Card>
     </div>
   );

@@ -31,6 +31,8 @@ const full = new Intl.DateTimeFormat("id-ID", {
 export const fmtTime = (t: number | string) => hm.format(new Date(t));
 export const fmtTimeSec = (t: number | string) => hms.format(new Date(t));
 export const fmtDateTime = (t: number | string) => full.format(new Date(t));
+const shortDate = new Intl.DateTimeFormat("id-ID", { day: "numeric", month: "short" });
+export const fmtShortDate = (t: number | string) => shortDate.format(new Date(t));
 
 export function fmtAxisTime(t: number, range: RangeKey): string {
   return range === "7d" ? dayMonth.format(new Date(t)) : hm.format(new Date(t));

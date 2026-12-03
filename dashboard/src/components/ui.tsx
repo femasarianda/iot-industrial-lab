@@ -9,7 +9,9 @@ export function cn(...classes: (string | false | null | undefined)[]): string {
 // ---- Card ----------------------------------------------------------------
 
 export function Card({ className, children }: { className?: string; children: ReactNode }) {
-  return <section className={cn("rounded-xl border border-line bg-surface shadow-card", className)}>{children}</section>;
+  return (
+    <section className={cn("rounded-xl border border-line bg-surface shadow-card", className)}>{children}</section>
+  );
 }
 
 export function CardHeader({
@@ -24,7 +26,7 @@ export function CardHeader({
   actions?: ReactNode;
 }) {
   return (
-    <header className="flex items-start justify-between gap-4 px-5 pt-4">
+    <header className="flex items-start justify-between gap-3 px-4 pt-4 sm:gap-4 sm:px-5">
       <div className="flex min-w-0 items-start gap-2.5">
         {Icon && <Icon className="mt-0.5 size-4 shrink-0 text-ink-2" aria-hidden />}
         <div className="min-w-0">
@@ -90,15 +92,26 @@ export function SegmentedControl<T extends string>({
   onChange,
   ariaLabel,
   className,
+  fill = false,
 }: {
   options: SegmentOption<T>[];
   value: T;
   onChange: (v: T) => void;
   ariaLabel: string;
   className?: string;
+  /** Lebar penuh dengan segmen sama rata di layar kecil (sm ke atas kembali inline). */
+  fill?: boolean;
 }) {
   return (
-    <div role="group" aria-label={ariaLabel} className={cn("inline-flex rounded-lg bg-surface-2 p-0.5", className)}>
+    <div
+      role="group"
+      aria-label={ariaLabel}
+      className={cn(
+        "rounded-lg bg-surface-2 p-0.5",
+        fill ? "grid w-full auto-cols-fr grid-flow-col sm:inline-flex sm:w-auto" : "inline-flex",
+        className,
+      )}
+    >
       {options.map((o) => {
         const active = o.value === value;
         return (
@@ -109,7 +122,8 @@ export function SegmentedControl<T extends string>({
             aria-pressed={active}
             onClick={() => onChange(o.value)}
             className={cn(
-              "inline-flex h-7 items-center justify-center gap-1.5 rounded-md px-3 text-xs font-medium transition-colors",
+              "inline-flex items-center justify-center gap-1.5 rounded-md px-3 text-xs font-medium whitespace-nowrap transition-colors select-none",
+              fill ? "h-9 sm:h-7" : "h-8 sm:h-7",
               active ? "bg-surface text-ink shadow-sm ring-1 ring-line" : "text-ink-2 hover:text-ink",
             )}
           >
@@ -140,7 +154,7 @@ export function Button({
     <button
       type="button"
       className={cn(
-        "inline-flex h-8 items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-medium transition disabled:pointer-events-none disabled:opacity-50",
+        "inline-flex h-10 items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-medium transition select-none active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 sm:h-8",
         VARIANT[variant],
         className,
       )}

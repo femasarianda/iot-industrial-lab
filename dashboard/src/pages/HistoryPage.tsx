@@ -1,9 +1,18 @@
 import { ChevronLeft, ChevronRight, Database, Download } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
-import { Button, Card, CardHeader, EmptyState, SegmentedControl, StatusBadge } from "../components/ui.tsx";
+import {
+  Button,
+  Card,
+  CardHeader,
+  EmptyState,
+  SegmentedControl,
+  StatusBadge,
+  TONE_ICON,
+  TONE_TEXT,
+} from "../components/ui.tsx";
 import { useTelemetry } from "../hooks/telemetry.tsx";
 import { appConfig } from "../lib/config.ts";
-import { fmt1, fmtDateTime, fmtInt } from "../lib/format.ts";
+import { fmt1, fmtDateTime, fmtInt, fmtShortDate, fmtTimeSec } from "../lib/format.ts";
 import { dewPoint, metricStatus, type Thresholds } from "../lib/metrics.ts";
 import { RANGE_KEYS, RANGES, type RangeKey } from "../lib/ranges.ts";
 import { useSettings } from "../lib/store.ts";
@@ -88,15 +97,21 @@ export function HistoryPage() {
   const lastPage = Math.max(0, Math.ceil(total / PAGE_SIZE) - 1);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <SegmentedControl
           ariaLabel="Rentang waktu"
           value={range}
           onChange={changeRange}
+          fill
           options={RANGE_KEYS.map((k) => ({ value: k, label: RANGES[k].label }))}
         />
-        <Button variant="primary" onClick={exportCsv} disabled={exporting !== null || total === 0}>
+        <Button
+          variant="primary"
+          onClick={exportCsv}
+          disabled={exporting !== null || total === 0}
+          className="w-full sm:w-auto"
+        >
           <Download className="size-4" aria-hidden />
           {exporting ? `Mengekspor ${exporting}` : `Ekspor CSV (${fmtInt(total)} baris)`}
         </Button>
@@ -105,48 +120,61 @@ export function HistoryPage() {
       <Card>
         <CardHeader
           title="Data mentah"
-          subtitle={`Setiap baris = satu pembacaan sensor, ${RANGES[range].label} terakhir, terbaru di atas`}
+          subtitle={`Satu baris = satu pembacaan, ${RANGES[range].label} terakhir, terbaru di atas`}
           icon={Database}
         />
-        {error && <p className="px-5 pt-3 text-sm text-critical-ink">Gagal memuat: {error}</p>}
+        {error && <p className="px-4 pt-3 text-sm text-critical-ink sm:px-5">Gagal memuat: {error}</p>}
 
         <div className={`mt-3 overflow-x-auto transition-opacity ${loading && rows.length ? "opacity-60" : ""}`}>
           {rows.length === 0 && !loading ? (
             <EmptyState icon={Database} title="Belum ada data di rentang ini" />
           ) : (
-            <table className="w-full min-w-[640px] text-sm">
-              <thead>
-                <tr className="border-y border-line bg-surface-2 text-left text-xs text-ink-2">
-                  <th className="px-5 py-2 font-medium">Waktu</th>
-                  <th className="px-5 py-2 text-right font-medium">Suhu (°C)</th>
-                  <th className="px-5 py-2 text-right font-medium">Kelembapan (%RH)</th>
-                  <th className="px-5 py-2 text-right font-medium">Titik embun (°C)</th>
-                  <th className="px-5 py-2 font-medium">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-line tabular-nums">
+            <>
+              {/* Mobile: daftar kartu, tanpa scroll horizontal */}
+              <ul className="divide-y divide-line border-t border-line sm:hidden">
                 {rows.map((r) => (
-                  <tr key={r.id} className="hover:bg-surface-2/60">
-                    <td className="px-5 py-2 whitespace-nowrap text-ink-2">{fmtDateTime(r.created_at)}</td>
-                    <td className="px-5 py-2 text-right text-ink">{fmt1(r.temperature)}</td>
-                    <td className="px-5 py-2 text-right text-ink">{fmt1(r.humidity)}</td>
-                    <td className="px-5 py-2 text-right text-ink-2">{fmt1(dewPoint(r.temperature, r.humidity))}</td>
-                    <td className="px-5 py-2">
-                      <RowStatus reading={r} thresholds={settings} />
-                    </td>
-                  </tr>
+                  <MobileRow key={r.id} reading={r} thresholds={settings} />
                 ))}
-              </tbody>
-            </table>
+              </ul>
+              <table className="hidden w-full min-w-[640px] text-sm sm:table">
+                <thead>
+                  <tr className="border-y border-line bg-surface-2 text-left text-xs text-ink-2">
+                    <th className="px-5 py-2 font-medium">Waktu</th>
+                    <th className="px-5 py-2 text-right font-medium">Suhu (°C)</th>
+                    <th className="px-5 py-2 text-right font-medium">Kelembapan (%RH)</th>
+                    <th className="px-5 py-2 text-right font-medium">Titik embun (°C)</th>
+                    <th className="px-5 py-2 font-medium">Status</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-line tabular-nums">
+                  {rows.map((r) => (
+                    <tr key={r.id} className="hover:bg-surface-2/60">
+                      <td className="px-5 py-2 whitespace-nowrap text-ink-2">{fmtDateTime(r.created_at)}</td>
+                      <td className="px-5 py-2 text-right text-ink">{fmt1(r.temperature)}</td>
+                      <td className="px-5 py-2 text-right text-ink">{fmt1(r.humidity)}</td>
+                      <td className="px-5 py-2 text-right text-ink-2">{fmt1(dewPoint(r.temperature, r.humidity))}</td>
+                      <td className="px-5 py-2">
+                        <RowStatus reading={r} thresholds={settings} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </>
           )}
         </div>
 
-        <footer className="flex items-center justify-between gap-3 border-t border-line px-5 py-3 text-xs text-ink-2">
+        <footer className="flex items-center justify-between gap-3 border-t border-line px-4 py-2 text-xs text-ink-2 sm:px-5 sm:py-3">
           <span className="tabular-nums">
             {fmtInt(firstRow)}–{fmtInt(lastRow)} dari {fmtInt(total)}
           </span>
           <div className="flex items-center gap-1">
-            <Button variant="ghost" onClick={() => setPage((p) => p - 1)} disabled={page === 0} className="h-7 px-2">
+            <Button
+              variant="ghost"
+              onClick={() => setPage((p) => p - 1)}
+              disabled={page === 0}
+              className="px-3 sm:h-7 sm:px-2"
+            >
               <ChevronLeft className="size-4" aria-hidden />
               Baru
             </Button>
@@ -154,7 +182,7 @@ export function HistoryPage() {
               variant="ghost"
               onClick={() => setPage((p) => p + 1)}
               disabled={page >= lastPage}
-              className="h-7 px-2"
+              className="px-3 sm:h-7 sm:px-2"
             >
               Lama
               <ChevronRight className="size-4" aria-hidden />
@@ -163,6 +191,47 @@ export function HistoryPage() {
         </footer>
       </Card>
     </div>
+  );
+}
+
+function MobileRow({ reading: r, thresholds }: { reading: Reading; thresholds: Thresholds }) {
+  const t = metricStatus("temperature", r.temperature, thresholds);
+  const h = metricStatus("humidity", r.humidity, thresholds);
+  return (
+    <li className="flex items-center gap-3 px-4 py-3">
+      <div className="w-[4.5rem] shrink-0 tabular-nums">
+        <p className="text-sm font-medium text-ink">{fmtTimeSec(r.created_at)}</p>
+        <p className="text-xs text-ink-2">{fmtShortDate(r.created_at)}</p>
+      </div>
+      <div className="grid min-w-0 flex-1 grid-cols-2 gap-2 tabular-nums">
+        <MobileValue value={r.temperature} unit="°C" dot="bg-temp" tone={t.tone} label={t.label} />
+        <MobileValue value={r.humidity} unit="%RH" dot="bg-hum" tone={h.tone} label={h.label} />
+      </div>
+    </li>
+  );
+}
+
+function MobileValue({
+  value,
+  unit,
+  dot,
+  tone,
+  label,
+}: {
+  value: number;
+  unit: string;
+  dot: string;
+  tone: ReturnType<typeof metricStatus>["tone"];
+  label: string;
+}) {
+  const Icon = TONE_ICON[tone];
+  return (
+    <p className="flex items-center gap-1.5 text-sm text-ink">
+      <span className={`size-2 shrink-0 rounded-full ${dot}`} aria-hidden />
+      <span className="font-semibold">{fmt1(value)}</span>
+      <span className="text-xs text-ink-2">{unit}</span>
+      {tone !== "good" && <Icon className={`size-3.5 shrink-0 ${TONE_TEXT[tone]}`} aria-label={label} role="img" />}
+    </p>
   );
 }
 

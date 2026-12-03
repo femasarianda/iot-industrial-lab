@@ -1,0 +1,10 @@
+{
+  "name": "IoT Industrial Lab · Monitoring",
+  "short_name": "IoT Lab",
+  "description": "Monitoring suhu & kelembapan realtime",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6f7f8",
+  "theme_color": "#f6f7f8",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

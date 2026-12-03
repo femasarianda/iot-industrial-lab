@@ -28,7 +28,9 @@ export function DeviceCard({
   now,
   staleAfterSec,
   realtime,
+  className,
 }: {
+  className?: string;
   deviceId: string;
   latest: Reading | null;
   previous: Reading | null;
@@ -37,13 +39,12 @@ export function DeviceCard({
   realtime: RealtimeState;
 }) {
   const status = deviceStatus(latest, now, staleAfterSec);
-  const interval =
-    latest && previous ? (Date.parse(latest.created_at) - Date.parse(previous.created_at)) / 1000 : null;
+  const interval = latest && previous ? (Date.parse(latest.created_at) - Date.parse(previous.created_at)) / 1000 : null;
 
   return (
-    <Card>
+    <Card className={className}>
       <CardHeader title="Perangkat" icon={Cpu} actions={<StatusBadge tone={status.tone} label={status.label} />} />
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-3 px-5 pt-3 pb-4 text-sm">
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-3 px-4 pt-3 pb-4 sm:px-5 text-sm">
         <Row label="Device ID" value={deviceId} />
         <Row
           label="Data terakhir"
@@ -61,7 +62,15 @@ export function DeviceCard({
   );
 }
 
-export function AirQualityCard({ latest, thresholds }: { latest: Reading | null; thresholds: Thresholds }) {
+export function AirQualityCard({
+  latest,
+  thresholds,
+  className,
+}: {
+  latest: Reading | null;
+  thresholds: Thresholds;
+  className?: string;
+}) {
   const t = latest?.temperature ?? null;
   const rh = latest?.humidity ?? null;
   const dp = t != null && rh != null ? dewPoint(t, rh) : null;
@@ -72,14 +81,14 @@ export function AirQualityCard({ latest, thresholds }: { latest: Reading | null;
   const condensation = spread != null && spread < 3;
 
   return (
-    <Card>
+    <Card className={className}>
       <CardHeader
         title="Kondisi udara"
         subtitle="Dihitung dari suhu & kelembapan"
         icon={CloudFog}
         actions={state && <StatusBadge tone={state.tone} label={state.label} />}
       />
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-3 px-5 pt-3 pb-4 text-sm">
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-3 px-4 pt-3 pb-4 sm:px-5 text-sm">
         <Row label="Titik embun" value={dp != null ? `${fmt1(dp)} °C` : "–"} />
         <Row label="Kelembapan absolut" value={ah != null ? `${fmt1(ah)} g/m³` : "–"} />
         <Row label="Selisih suhu–embun" value={spread != null ? `${fmt1(spread)} °C` : "–"} />

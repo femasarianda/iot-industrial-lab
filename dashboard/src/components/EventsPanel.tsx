@@ -42,7 +42,7 @@ export function EventsPanel({
         }
       />
 
-      <div className="px-5 pt-3 pb-4">
+      <div className="px-4 pt-3 pb-4 sm:px-5">
         {active.length > 0 && (
           <ul className="mb-4 space-y-2">
             {active.map((a) => {
@@ -93,17 +93,24 @@ function EventRow({ event: e, range }: { event: BreachEvent; range: RangeKey }) 
       <div className="min-w-0 flex-1">
         <p className="font-medium text-ink">
           {NAME[e.metric]} {e.kind === "high" ? "di atas" : "di bawah"} batas
-          <span className="font-normal text-ink-2">
-            {" "}
-            · {e.kind === "high" ? "puncak" : "terendah"} {fmt1(e.peak)} {UNIT[e.metric]}
+          <span className="block font-normal text-ink-2 sm:inline">
+            <span className="hidden sm:inline"> · </span>
+            {e.kind === "high" ? "puncak" : "terendah"} {fmt1(e.peak)} {UNIT[e.metric]}
           </span>
         </p>
-        <p className="text-xs text-ink-2 tabular-nums">
-          {fmtTooltipTime(e.start, range)} – {e.ongoing ? "sekarang" : fmtTooltipTime(e.end, range)} ·{" "}
-          {fmtDuration(e.end - e.start)}
+        <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs text-ink-2 tabular-nums">
+          <span>
+            {fmtTooltipTime(e.start, range)} – {e.ongoing ? "sekarang" : fmtTooltipTime(e.end, range)} ·{" "}
+            {fmtDuration(e.end - e.start)}
+          </span>
+          {e.ongoing && <StatusBadge tone="warning" label="Berlangsung" className="sm:hidden" />}
         </p>
       </div>
-      {e.ongoing && <StatusBadge tone="warning" label="Berlangsung" />}
+      {e.ongoing && (
+        <span className="hidden shrink-0 sm:block">
+          <StatusBadge tone="warning" label="Berlangsung" />
+        </span>
+      )}
     </li>
   );
 }

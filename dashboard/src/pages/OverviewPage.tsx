@@ -38,8 +38,14 @@ export function OverviewPage() {
   const rangeLabel = RANGES[range].label;
   const tempStats = useMemo(() => rangeStats(series.points, "temperature"), [series.points]);
   const humStats = useMemo(() => rangeStats(series.points, "humidity"), [series.points]);
-  const tempLimits = useMemo<[number, number]>(() => [settings.tempMin, settings.tempMax], [settings.tempMin, settings.tempMax]);
-  const humLimits = useMemo<[number, number]>(() => [settings.humMin, settings.humMax], [settings.humMin, settings.humMax]);
+  const tempLimits = useMemo<[number, number]>(
+    () => [settings.tempMin, settings.tempMax],
+    [settings.tempMin, settings.tempMax],
+  );
+  const humLimits = useMemo<[number, number]>(
+    () => [settings.humMin, settings.humMax],
+    [settings.humMin, settings.humMax],
+  );
   const events = useMemo(
     () => findBreaches(series.points, settings, RANGES[shownRange].bucketSec * 1000),
     [series.points, settings, shownRange],
@@ -49,21 +55,27 @@ export function OverviewPage() {
   const dimmed = series.stale || (series.loading && series.points.length > 0);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Filter: satu baris di atas, mengatur semua yang ada di bawahnya */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <SegmentedControl
           ariaLabel="Rentang waktu"
           value={range}
           onChange={setRange}
+          fill
           options={RANGE_KEYS.map((k) => ({ value: k, label: RANGES[k].label }))}
         />
-        <div className="flex items-center gap-3 text-xs text-ink-2">
+        <div className="flex w-full items-center justify-between gap-3 text-xs text-ink-2 sm:w-auto">
           <span className="tabular-nums">
             Agregasi per {describeBucket(range)}
             {tempStats && ` · ${fmtInt(tempStats.samples)} sampel`}
           </span>
-          <Button variant="ghost" onClick={series.reload} title="Muat ulang dari database" className="h-7 px-2">
+          <Button
+            variant="ghost"
+            onClick={series.reload}
+            title="Muat ulang dari database"
+            className="-mr-2 h-9 px-2.5 sm:mr-0 sm:h-7 sm:px-2"
+          >
             <RefreshCw className={series.loading ? "size-3.5 animate-spin" : "size-3.5"} aria-hidden />
             <span className="sr-only">Muat ulang</span>
           </Button>
@@ -79,13 +91,14 @@ export function OverviewPage() {
           <div>
             <p className="font-medium">Gagal mengambil data dari Supabase</p>
             <p className="text-ink-2">
-              {problem}. Sudah menjalankan <code className="text-xs">supabase/migrations/001_iot_sensor_readings.sql</code>?
+              {problem}. Sudah menjalankan{" "}
+              <code className="text-xs">supabase/migrations/001_iot_sensor_readings.sql</code>?
             </p>
           </div>
         </div>
       )}
 
-      <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 2xl:grid-cols-4">
         <MetricTile
           label="Suhu"
           icon={Thermometer}
@@ -98,6 +111,7 @@ export function OverviewPage() {
         />
         <MetricTile
           label="Kelembapan relatif"
+          shortLabel="Kelembapan"
           icon={Droplets}
           value={latest?.humidity ?? null}
           unit="%RH"
@@ -106,8 +120,9 @@ export function OverviewPage() {
           rangeLabel={rangeLabel}
           seriesClass="bg-hum"
         />
-        <AirQualityCard latest={latest} thresholds={settings} />
+        <AirQualityCard latest={latest} thresholds={settings} className="col-span-2 sm:col-span-1" />
         <DeviceCard
+          className="col-span-2 sm:col-span-1"
           deviceId={deviceId}
           latest={latest}
           previous={previous}
@@ -117,7 +132,7 @@ export function OverviewPage() {
         />
       </div>
 
-      <div className="grid gap-4 xl:grid-cols-2">
+      <div className="grid gap-3 sm:gap-4 xl:grid-cols-2">
         <MetricChart
           metric="temperature"
           title="Suhu"
