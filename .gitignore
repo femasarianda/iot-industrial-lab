@@ -11,4 +11,4 @@ venv/
 .vscode/
 .idea/
 *.log
-.claude/settings.local.json
+.claude/settings.local.jsondist/

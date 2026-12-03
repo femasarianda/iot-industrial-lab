@@ -1,0 +1,109 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/*
+ * Design tokens. Komponen hanya memakai PERAN (ink, surface, temp, ...),
+ * tidak pernah hex mentah, jadi light/dark cukup ditukar di sini.
+ * Warna seri & status mengikuti palet dataviz yang sudah divalidasi CVD.
+ */
+:root {
+  color-scheme: light;
+  --page: #f6f7f8;
+  --surface: #ffffff;
+  --surface-2: #f2f3f5;
+  --ink: #191919;
+  --ink-2: #5c5c5c;
+  --ink-3: #767676;
+  --line: rgba(11, 11, 11, 0.1);
+  --grid: #ececec;
+  --axis: #c2c2c2;
+  --accent: #257de0;
+  --accent-ink: #1b64be;
+  --series-temp: #f47230;
+  --series-hum: #257de0;
+  --good: #0aac23;
+  --good-ink: #006c10;
+  --warning: #fbb315;
+  --warning-ink: #8a5a00;
+  --critical: #dc3c3d;
+  --critical-ink: #b42324;
+  --shadow: 0 1px 2px rgba(16, 24, 40, 0.04), 0 1px 3px rgba(16, 24, 40, 0.05);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0b0b0b;
+  --surface: #191919;
+  --surface-2: #232323;
+  --ink: #efefef;
+  --ink-2: #a3a3a3;
+  --ink-3: #8a8a8a;
+  --line: rgba(255, 255, 255, 0.1);
+  --grid: #2b2b2b;
+  --axis: #474747;
+  --accent: #338ced;
+  --accent-ink: #84b9f3;
+  --series-temp: #e76624;
+  --series-hum: #338ced;
+  --good: #0aac23;
+  --good-ink: #53c556;
+  --warning: #fbb315;
+  --warning-ink: #fbc04a;
+  --critical: #dc3c3d;
+  --critical-ink: #f07a7b;
+  --shadow: 0 0 0 transparent;
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-temp: var(--series-temp);
+  --color-hum: var(--series-hum);
+  --color-good: var(--good);
+  --color-good-ink: var(--good-ink);
+  --color-warning: var(--warning);
+  --color-warning-ink: var(--warning-ink);
+  --color-critical: var(--critical);
+  --color-critical-ink: var(--critical-ink);
+  --shadow-card: var(--shadow);
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+@layer base {
+  html {
+    background: var(--page);
+    color: var(--ink);
+  }
+  body {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  input[type="number"] {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Recharts memberi outline saat diklik; crosshair sudah cukup sebagai umpan balik. */
+.recharts-wrapper:focus,
+.recharts-surface:focus,
+.recharts-wrapper *:focus {
+  outline: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-ping {
+    animation: none;
+  }
+}

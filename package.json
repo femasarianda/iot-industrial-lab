@@ -1,0 +1,20 @@
+{
+  "name": "iot-industrial-lab",
+  "private": true,
+  "description": "Monitoring suhu & kelembapan: sensor RS485 -> USR-DR134 -> collector Node.js -> Supabase -> dashboard realtime",
+  "workspaces": [
+    "collector",
+    "dashboard"
+  ],
+  "scripts": {
+    "collector": "npm run start -w collector",
+    "collector:sim": "npm run sim -w collector",
+    "collector:dry": "npm run dry -w collector",
+    "dashboard": "npm run dev -w dashboard",
+    "build": "npm run build -w dashboard",
+    "typecheck": "npm run typecheck --workspaces"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}

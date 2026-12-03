@@ -48,8 +48,12 @@ Jika sensormu memakai function 3 atau register berbeda, ubah argumen sesuai data
 ## 7. Catatan konfigurasi milikmu
 | Item | Nilai |
 |---|---|
-| IP DR134 | |
-| Port | |
-| Serial | |
-| Slave address | |
-| Register map | |
+| IP DR134 | `192.168.1.9` (sudah diubah mentor, bukan default) |
+| IP PC | `192.168.1.100/24` di adapter **Ethernet 3** (USB LAN ASIX AX88179) |
+| Port | `502`, Work Mode `TCP Server` |
+| Mode protokol | EDGE Gateway > **Modbus Simple Protocol Conversion** (setting asli mentor: Modbus Custom Polling) |
+| Serial | 4800 8N1 |
+| Slave address | 1 |
+| Register map | FC03: 0x0000 = RH x10, 0x0001 = suhu x10 (signed) |
+
+> Dengan mode Modbus Simple Protocol Conversion, skrip `src/read_sensor.py` (Modbus RTU mentah / transparan) **tidak** cocok. Pakai QModMaster atau collector Node.js (`docs/04-...`).

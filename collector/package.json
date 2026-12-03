@@ -1,0 +1,21 @@
+{
+  "name": "collector",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Polling sensor T/H lewat USR-DR134 (Modbus TCP) lalu simpan ke Supabase",
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env src/index.ts",
+    "sim": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env src/index.ts --simulate",
+    "dry": "node --disable-warning=ExperimentalWarning --env-file-if-exists=.env src/index.ts --dry-run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
+    "modbus-serial": "^8.0.25"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "typescript": "^7.0.2"
+  }
+}
